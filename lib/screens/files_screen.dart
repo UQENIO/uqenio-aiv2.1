@@ -23,7 +23,7 @@ class _FilesScreenState extends State<FilesScreen> {
   Future<void> _chooseFile() async {
     if (_busy) return;
     try {
-      final picked = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg'], withData: true, allowMultiple: false);
+      final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg'], withData: true, allowMultiple: false);
       if (picked == null || picked.files.isEmpty) return;
       final file = picked.files.single;
       final Uint8List? bytes = file.bytes;
