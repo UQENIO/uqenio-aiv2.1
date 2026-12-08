@@ -38,14 +38,14 @@ class UqenioApi {
         uri.userInfo.isNotEmpty) {
       throw const ApiException('Nieprawidłowy adres serwera.');
     }
-    return uri
-        .replace(
-          path: uri.path.replaceFirst(RegExp(r'/+$'), ''),
-          query: '',
-          fragment: null,
-        )
-        .toString()
-        .replaceFirst(RegExp(r'/+$'), '');
+
+    final cleanPath = uri.path.replaceFirst(RegExp(r'/+$'), '');
+    return Uri(
+      scheme: uri.scheme,
+      host: uri.host,
+      port: uri.hasPort ? uri.port : null,
+      path: cleanPath,
+    ).toString().replaceFirst(RegExp(r'/+$'), '');
   }
 
   Uri _uri(String path, [Map<String, String>? query]) {
