@@ -24,6 +24,7 @@ class _FilesScreenState extends State<FilesScreen> {
     if (_busy) return;
     try {
       final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg']);
+      if (file == null) return;
       final fileSize = await file.length();
       if (fileSize != null && fileSize > _maxBytes) throw const ApiException('Plik jest większy niż 15 MB. Wybierz mniejszy dokument.');
       final Uint8List bytes = await file.readAsBytes();
