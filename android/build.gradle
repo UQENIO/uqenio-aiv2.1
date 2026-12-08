@@ -5,3 +5,16 @@ subprojects { project.buildDir = "${rootProject.buildDir}/${project.name}" }
 subprojects { project.evaluationDependsOn(":app") }
 
 tasks.register("clean", Delete) { delete rootProject.buildDir }
+
+subprojects {
+    plugins.withId("com.android.library") {
+        project.android {
+            compileSdkVersion 36
+        }
+    }
+    plugins.withId("com.android.application") {
+        project.android {
+            compileSdkVersion 36
+        }
+    }
+}
