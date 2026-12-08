@@ -23,10 +23,10 @@ class _FilesScreenState extends State<FilesScreen> {
   Future<void> _chooseFile() async {
     if (_busy) return;
     try {
-      final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg'], withData: true, allowMultiple: false);
-      if (picked == null || picked.files.isEmpty) return;
-      final file = picked.files.single;
-      final Uint8List? bytes = file.bytes;
+      final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg']);
+      final fileSize = await file.length();
+      if (fileSize != null && fileSize > _maxBytes) throw const ApiException('Plik jest większy niż 15 MB. Wybierz mniejszy dokument.');
+      final Uint8List bytes = await file.readAsBytes();
       if (bytes == null || bytes.isEmpty) throw const ApiException('Nie udało się odczytać wybranego pliku.');
       if (bytes.length > _maxBytes) throw const ApiException('Plik jest większy niż 15 MB. Wybierz mniejszy dokument.');
       final ext = (file.extension ?? '').toLowerCase();
