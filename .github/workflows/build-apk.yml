@@ -5,6 +5,10 @@ on:
   push:
     branches:
       - main
+      - feature/subscriptions-multimode
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -24,13 +28,32 @@ jobs:
         with:
           channel: stable
 
+      - name: Prepare Android signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          cat > android/key.properties <<EOFPROPS
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOFPROPS
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Run tests
         run: flutter test
 
-      - name: Build APK
+      - name: Build signed APK
         run: flutter build apk --release
 
       - name: Upload APK
@@ -38,3 +61,9 @@ jobs:
         with:
           name: UQENIO-AI-v2.1-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Remove signing files
+        if: always()
+        run: |
+          rm -f android/app/upload-keystore.jks
+          rm -f android/key.properties

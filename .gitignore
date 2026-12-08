@@ -18,3 +18,9 @@ server/__pycache__/
 server/.env
 server/*.sqlite3
 server/data/
+
+# UQENIO production signing - NEVER commit
+*.jks
+*.keystore
+android/key.properties
+key.properties
