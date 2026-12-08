@@ -1,0 +1,20 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android / IDE
+android/local.properties
+android/.gradle/
+*.iml
+.idea/
+
+# Python backend
+server/.venv/
+server/__pycache__/
+server/.env
+server/*.sqlite3
+server/data/
