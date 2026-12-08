@@ -41,7 +41,7 @@ class UqenioApi {
     return uri
         .replace(
           path: uri.path.replaceFirst(RegExp(r'/+$'), ''),
-          query: null,
+          query: '',
           fragment: null,
         )
         .toString()
