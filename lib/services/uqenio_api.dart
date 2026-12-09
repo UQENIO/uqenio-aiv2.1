@@ -209,11 +209,13 @@ class UqenioApi {
         body: {'role': role, 'content': content, if (messageId != null) 'id': messageId});
   }
 
-  Future<String> chat(String prompt, {required List<ChatMessage> history, String? conversationId}) async {
+  Future<String> chat(String prompt, {required List<ChatMessage> history, String? conversationId, String model = 'auto', bool webSearch = false}) async {
     final data = await _request('POST', '/v1/chat', body: {
       'message': prompt,
       if (conversationId != null) 'conversation_id': conversationId,
       'history': history.map((m) => {'role': m.role, 'content': m.content}).toList(),
+      'model': model,
+      'web_search': webSearch,
     }, timeout: const Duration(minutes: 2));
     final answer = data['answer'] ?? data['response'] ?? data['text'] ?? data['content'];
     if (answer is! String || answer.trim().isEmpty) {
@@ -221,6 +223,26 @@ class UqenioApi {
     }
     return answer;
   }
+
+  Future<Map<String, dynamic>> googleAuth(String idToken) =>
+      _request('POST', '/v1/auth/google', body: {'id_token': idToken});
+
+  Future<Map<String, dynamic>> account() => _request('GET', '/v1/me');
+
+  Future<List<Map<String, dynamic>>> models() async {
+    final data = await _request('GET', '/v1/models');
+    final items = data['models'];
+    if (items is! List) throw const ApiException('Serwer nie zwrócił listy modeli.');
+    return items.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
+  Future<Map<String, dynamic>> verifyPurchase({
+    required String productId,
+    required String purchaseToken,
+  }) => _request('POST', '/v1/billing/verify', body: {
+        'product_id': productId,
+        'purchase_token': purchaseToken,
+      });
 
   Future<Map<String, dynamic>> generateImage(String prompt, {required String size}) =>
       _request('POST', '/v1/images/generate', body: {'prompt': prompt, 'size': size}, timeout: _uploadTimeout);

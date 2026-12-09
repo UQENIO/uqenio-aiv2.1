@@ -7,6 +7,7 @@ import 'chat_screen.dart';
 import 'image_screen.dart';
 import 'files_screen.dart';
 import 'library_screen.dart';
+import 'account_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.baseUrl, required this.token});
